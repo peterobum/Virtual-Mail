@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempInbox - Premium Disposable Email Service</title>
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom scrollbar styling for a cleaner dark design */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navigation / Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-indigo-500 to-violet-600 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="shield-check" class="h-6 w-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">TempInbox</span>
+                    <span class="ml-1.5 px-2 py-0.5 text-[10px] font-semibold text-indigo-400 bg-indigo-500/10 rounded-full border border-indigo-500/20">PRO TYPE</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-2 text-xs text-slate-400 bg-slate-800/40 px-3 py-1.5 rounded-lg border border-slate-700/50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>All services running normally</span>
+                </div>
+                <button onclick="triggerQuickDemoNotification()" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors relative">
+                    <i data-lucide="bell" class="h-5 w-5"></i>
+                    <span id="unread-dot" class="absolute top-2 right-2 w-2.5 h-2.5 bg-indigo-500 rounded-full border-2 border-slate-950 animate-bounce"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom non-blocking Toast System container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col gap-8">
+        <!-- Hero Pitch Section -->
+        <div class="text-center max-w-2xl mx-auto">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                Instantly secure your online identity
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-400">
+                Forget spam, promotional mail, and hackers. Use a completely secure, temporary, and anonymous email address for all registrations.
+            </p>
+        </div>
+
+        <!-- Generator / Address Box Section -->
+        <section class="w-full max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="p-6 sm:p-8 bg-gradient-to-b from-slate-900 to-slate-950">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
+                            Your Current Disposable Address
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <!-- Email Input Bar -->
+                            <div class="relative flex-1">
+                                <input type="text" id="email-address-input" readonly
+                                    class="w-full bg-slate-950 text-white font-mono font-medium text-lg px-4 py-3.5 pr-12 rounded-xl border-2 border-indigo-500/50 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-default select-all" 
+                                    value="loading_mailbox@tempinbox.pro">
+                                <div class="absolute right-3 top-3.5 text-slate-500">
+                                    <i data-lucide="mail" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                            <!-- Control Buttons -->
+                            <div class="flex gap-2">
+                                <button onclick="copyToClipboard()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-3.5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium rounded-xl transition-all shadow-lg shadow-indigo-600/25">
+                                    <i data-lucide="copy" class="h-5 w-5"></i>
+                                    <span>Copy</span>
+                                </button>
+                                <button onclick="generateRandomMailbox()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 active:scale-95 font-medium rounded-xl transition-all border border-slate-700/60">
+                                    <i data-lucide="refresh-cw" class="h-5 w-5"></i>
+                                    <span>New</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Progress indicator -->
+                <div class="mt-6 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="flex h-3 w-3 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        <p class="text-xs text-slate-400">
+                            Auto-refreshing inbox in <span id="timer-text" class="font-bold text-indigo-400 font-mono">15</span> seconds
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-xs text-slate-400 font-medium">Domain Extension:</span>
+                        <select id="domain-select" onchange="updateDomainExtension()" class="bg-slate-950 text-xs border border-slate-700 text-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500">
+                            <option value="@tempinbox.pro">@tempinbox.pro</option>
+                            <option value="@mailshield.dev">@mailshield.dev</option>
+                            <option value="@securesmtp.org">@securesmtp.org</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client Pitch Banner / Interactive simulation trigger -->
+        <div class="max-w-4xl mx-auto w-full bg-slate-900/60 border border-slate-800/50 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-lg">
+                    <i data-lucide="sparkles" class="h-5 w-5"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-200">Pitch Presenter Controls</h4>
+                    <p class="text-xs text-slate-400">Simulate incoming emails with custom triggers to show your client live behavior instantly.</p>
+                </div>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto">
+                <button onclick="triggerMockEmailArrival()" class="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-lg transition-all shadow-md shadow-violet-600/15">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Simulate Live Email Arrival
+                </button>
+            </div>
+        </div>
+
+        <!-- Inbox Split Panel Interface -->
+        <section class="max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden min-h-[500px]">
+            
+            <!-- LEFT: Inbox List (4 columns or full width on small screens) -->
+            <div class="col-span-1 md:col-span-5 border-r border-slate-800 flex flex-col h-[500px]">
+                <div class="p-4 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="inbox" class="h-5 w-5 text-indigo-400"></i>
+                        <h3 class="font-bold text-slate-200">Inbox</h3>
+                    </div>
+                    <span id="inbox-count" class="px-2.5 py-0.5 text-xs font-semibold text-indigo-300 bg-indigo-500/10 rounded-full border border-indigo-500/20">
+                        2 mails
+                    </span>
+                </div>
+                <!-- Email Item Scroller -->
+                <div id="email-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-800/60">
+                    <!-- Dynamic Items render here -->
+                </div>
+            </div>
+
+            <!-- RIGHT: Message Viewer Panel (7 columns or popup context) -->
+            <div class="col-span-1 md:col-span-7 flex flex-col bg-slate-950 h-[500px] relative">
+                <!-- Viewer header container -->
+                <div id="viewer-header" class="p-4 border-b border-slate-800 bg-slate-900/40 hidden flex-col gap-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span id="mail-view-sender-badge" class="px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 rounded-lg border border-emerald-500/20 max-w-xs truncate">
+                            support@github.com
+                        </span>
+                        <span id="mail-view-time" class="text-xs text-slate-500">
+                            Just now
+                        </span>
+                    </div>
+                    <h2 id="mail-view-subject" class="text-lg font-bold text-slate-100">
+                        Please verify your registration request
+                    </h2>
+                </div>
+
+                <!-- Message Frame/Body Container -->
+                <div id="viewer-content" class="flex-1 overflow-y-auto p-6 flex flex-col">
+                    <!-- Default Empty State -->
+                    <div id="viewer-empty-state" class="m-auto text-center max-w-xs flex flex-col items-center">
+                        <div class="w-12 h-12 bg-slate-900 rounded-2xl border border-slate-800 flex items-center justify-center text-slate-500 mb-4 animate-bounce">
+                            <i data-lucide="mail-open" class="h-6 w-6"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-300">No message selected</h4>
+                        <p class="text-xs text-slate-500 mt-1">Select an email from the left sidebar or trigger simulations to view message content details.</p>
+                    </div>
+
+                    <!-- Email Detailed Body -->
+                    <div id="viewer-body-container" class="hidden flex-col gap-4">
+                        <div class="text-xs text-slate-400 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-800/80 font-mono">
+                            <span class="text-slate-500">From:</span> <span id="mail-view-from" class="text-indigo-400">sender</span><br>
+                            <span class="text-slate-500">To:</span> <span id="mail-view-to" class="text-indigo-400">recipient</span>
+                        </div>
+                        <div id="mail-view-body" class="text-slate-300 text-sm leading-relaxed space-y-3 pt-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Overlay Back Button -->
+                <div id="mobile-back-btn" class="absolute bottom-4 right-4 md:hidden hidden">
+                    <button onclick="closeMobileViewer()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-lg flex items-center space-x-1.5 text-xs font-semibold">
+                        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                        <span>Back to Inbox</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features checklist explaining standard services to the client -->
+        <section class="max-w-4xl mx-auto w-full grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-slate-900/40 border border-slate-800/70 p-5 rounded-xl">
+                <div class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg w-fit mb-3">
+                    <i data-lucide="lock" class="h-5 w-5"></i>
+                </div>
+                <h4 class="text-sm font-bold text-slate-200 mb-1">Advanced Encryption</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">All generated email endpoints feature high-grade server encryption. Messages persist locally only during your session.</p>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/70 p-5 rounded-xl">
+                <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg w-fit mb-3">
+                    <i data-lucide="zap" class="h-5 w-5"></i>
+                </div>
+                <h4 class="text-sm font-bold text-slate-200 mb-1">Lightning Fast Deliverability</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">Incoming webhook listeners process and stream emails live straight to the web application browser interface.</p>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/70 p-5 rounded-xl">
+                <div class="p-2 bg-rose-500/10 text-rose-400 rounded-lg w-fit mb-3">
+                    <i data-lucide="trash-2" class="h-5 w-5"></i>
+                </div>
+                <h4 class="text-sm font-bold text-slate-200 mb-1">Automatic Disposal</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">Addresses are completely purged from backend node relays periodically to maintain absolute client anonymity.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="mt-auto border-t border-slate-900 bg-slate-950 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-500">
+                &copy; 2026 TempInbox Demo Suite. All rights reserved.
+            </p>
+            <div class="flex space-x-4 text-xs text-slate-400">
+                <a href="#" class="hover:text-indigo-400 transition-colors">Client Evaluation Copy</a>
+                <span class="text-slate-800">•</span>
+                <a href="#" class="hover:text-indigo-400 transition-colors">Privacy Principles</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Hidden clipboard anchor to guarantee robust cross-browser fallback functionality -->
+    <input type="text" id="hidden-copy-buffer" class="absolute pointer-events-none opacity-0" tabindex="-1">
+
+    <!-- Application Logic Script Section -->
+    <script>
+        // Global State
+        let currentEmail = "p_blaq_demo@tempinbox.pro";
+        let countdownValue = 15;
+        let selectedMailId = null;
+        let isMobileViewerActive = false;
+
+        // Structured Predefined Demo Datasets
+        const mockTemplates = [
+            {
+                id: "mock-1",
+                sender: "verification@github.com",
+                senderName: "GitHub Security Team",
+                subject: "[GitHub] Please verify your device login",
+                time: "2 minutes ago",
+                body: `
+                    <p class="font-semibold text-slate-200">Hey there developer,</p>
+                    <p>We detected a new device authentication query for your user handle. Use the following code to authorize this device setup:</p>
+                    <div class="my-6 bg-slate-900 text-white font-mono text-center tracking-widest text-2xl font-bold py-4 rounded-lg border border-slate-800">
+                        841 029
+                    </div>
+                    <p class="text-xs text-slate-400">If you didn't trigger this action, you can safely ignore this notification or immediately secure your accounts. Thanks!</p>
+                `
+            },
+            {
+                id: "mock-2",
+                sender: "no-reply@netflix.com",
+                senderName: "Netflix Support Services",
+                subject: "Update: Finish setting up your profile registration",
+                time: "10 minutes ago",
+                body: `
+                    <p>Welcome to Netflix!</p>
+                    <p>It looks like you started a registration workflow but didn't finish selecting your preferred premium trial tier. Finish setting up your payment method now and unlock unlimited series streaming globally.</p>
+                    <div class="my-4">
+                        <a href="#" onclick="return false;" class="inline-block bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-5 py-2.5 rounded-md">Continue Signup Workflow</a>
+                    </div>
+                `
+            },
+            {
+                id: "mock-3",
+                sender: "info@slack.com",
+                senderName: "Slack Team Integrations",
+                subject: "Launch your workspace and start collaborating today",
+                time: "Just now",
+                body: `
+                    <p>Let's assemble the team. Your Slack workspace setup is pending.</p>
+                    <p>Verify your details to invite your client collaborators to private development channels. This link is active for 24 hours.</p>
+                    <div class="my-4">
+                        <a href="#" onclick="return false;" class="inline-block bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-md">Join Private Workspace</a>
+                    </div>
+                `
+            },
+            {
+                id: "mock-4",
+                sender: "deals@amazon.com",
+                senderName: "Amazon Prime Rewards",
+                subject: "Confirm your order #402-98401-209 status details",
+                time: "Just now",
+                body: `
+                    <p>Thank you for shopping on Amazon. your transaction checkout flow was successfully logged.</p>
+                    <p><strong>Item:</strong> Prime Electronics Dev Suite Hub V2<br>
+                    <strong>Estimated Arrival:</strong> Tomorrow evening, by 8:00 PM</p>
+                    <p class="text-xs text-slate-500">Order verification receipt generated automatically by system nodes.</p>
+                `
+            }
+        ];
+
+        // Current Interactive Mail Array
+        let activeEmails = [
+            { ...mockTemplates[0] },
+            { ...mockTemplates[1] }
+        ];
+
+        // Initialize State
+        window.onload = function() {
+            lucide.createIcons();
+            generateRandomMailbox(true); // Populate initial random address
+            renderEmailList();
+            startCountdown();
+            showToast("System initialised", "Anonymous sandbox session live", "info");
+        }
+
+        // Generate Random Mailbox Address
+        function generateRandomMailbox(isInitial = false) {
+            const adjectives = ["spark", "swift", "hyper", "neon", "cyber", "shadow", "frost", "silent", "quantum"];
+            const nouns = ["hawk", "wolf", "falcon", "nexus", "grid", "wave", "matrix", "shield", "pulse"];
+            const randAdj = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const randNoun = nouns[Math.floor(Math.random() * nouns.length)];
+            const randNum = Math.floor(Math.random() * 899 + 100);
+            
+            const selectedDomain = document.getElementById("domain-select").value;
+            currentEmail = `${randAdj}-${randNoun}-${randNum}${selectedDomain}`;
+            
+            document.getElementById("email-address-input").value = currentEmail;
+
+            if (!isInitial) {
+                // Wipe existing mailbox simulating new allocation
+                activeEmails = [];
+                selectedMailId = null;
+                renderEmailList();
+                updateViewerPanel();
+                showToast("New Address Generated", "Old address discarded, inbox wiped", "success");
+            }
+        }
+
+        // Domain Selector Dropdown update trigger
+        function updateDomainExtension() {
+            const prefix = currentEmail.split('@')[0];
+            const selectedDomain = document.getElementById("domain-select").value;
+            currentEmail = prefix + selectedDomain;
+            document.getElementById("email-address-input").value = currentEmail;
+            showToast("Domain Extension Switched", `Target updated to: ${currentEmail}`, "info");
+        }
+
+        // Robust Copy Utility with prompt-recommended legacy execCommand fallback support
+        function copyToClipboard() {
+            const textToCopy = document.getElementById("email-address-input").value;
+            const hiddenInput = document.getElementById("hidden-copy-buffer");
+            
+            hiddenInput.value = textToCopy;
+            hiddenInput.select();
+            hiddenInput.setSelectionRange(0, 99999);
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Address Copied", "Saved to system clipboard clipboard!", "success");
+                } else {
+                    throw new Error("Copy command returned false");
+                }
+            } catch (err) {
+                // Fallback attempt with modern Navigator API
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        showToast("Address Copied", "Saved to system clipboard!", "success");
+                    }).catch(() => {
+                        showToast("Copy Failed", "Please manually copy the email field text", "warning");
+                    });
+                } else {
+                    showToast("Copy Failed", "Secure copy mechanism unavailable in your environment", "warning");
+                }
+            }
+        }
+
+        // Custom Toaster Display Manager (avoiding ugly alerts)
+        function showToast(title, body, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            // Layout & style classes
+            toast.className = "flex items-start gap-3 p-4 bg-slate-900 border border-slate-800 rounded-xl shadow-xl w-80 translate-y-5 opacity-0 transition-all duration-300 pointer-events-auto cursor-pointer";
+            
+            // Icon selections based on message types
+            let iconMarkup = '<i data-lucide="info" class="h-5 w-5 text-indigo-400"></i>';
+            if (type === "success") {
+                iconMarkup = '<i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400"></i>';
+            } else if (type === "warning") {
+                iconMarkup = '<i data-lucide="alert-triangle" class="h-5 w-5 text-amber-400"></i>';
+            }
+
+            toast.innerHTML = `
+                <div class="shrink-0 pt-0.5">${iconMarkup}</div>
+                <div class="flex-1">
+                    <h5 class="text-sm font-bold text-slate-100">${title}</h5>
+                    <p class="text-xs text-slate-400 mt-0.5">${body}</p>
+                </div>
+                <button class="text-slate-500 hover:text-slate-300 transition-colors" onclick="this.parentElement.remove()">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Slide in animation delay
+            setTimeout(() => {
+                toast.classList.remove("translate-y-5", "opacity-0");
+                toast.classList.add("translate-y-0", "opacity-100");
+            }, 10);
+
+            // Auto-destruction timeout
+            setTimeout(() => {
+                toast.classList.add("translate-y-[-10px]", "opacity-0");
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 5000);
+
+            // Dismiss toast manually on click
+            toast.addEventListener("click", (e) => {
+                if(!e.target.closest('button')) {
+                    toast.remove();
+                }
+            });
+        }
+
+        // Countdown Timer Engine
+        function startCountdown() {
+            setInterval(() => {
+                countdownValue--;
+                if (countdownValue < 0) {
+                    countdownValue = 15;
+                    refreshMailCycle();
+                }
+                document.getElementById("timer-text").innerText = countdownValue;
+            }, 1000);
+        }
+
+        // Simulated Refresh Cycle
+        function refreshMailCycle() {
+            showToast("Auto-Refreshed", "Synchronized inbox with secure relays", "info");
+            
+            // Has 35% chance of spawning new email automatically during silent demo
+            if (Math.random() < 0.35 && activeEmails.length < 5) {
+                simulateIncomingMail();
+            }
+        }
+
+        // Render Active Email Sidebar Items
+        function renderEmailList() {
+            const listContainer = document.getElementById("email-list-container");
+            const countBadge = document.getElementById("inbox-count");
+            
+            if (activeEmails.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="p-8 text-center text-slate-500 flex flex-col items-center">
+                        <i data-lucide="inbox" class="h-8 w-8 text-slate-600 mb-2"></i>
+                        <span class="text-xs">No mail received yet. Send one to this address!</span>
+                    </div>
+                `;
+                countBadge.innerText = "0 mails";
+                lucide.createIcons();
+                return;
+            }
+
+            countBadge.innerText = `${activeEmails.length} ${activeEmails.length === 1 ? 'mail' : 'mails'}`;
+            listContainer.innerHTML = "";
+
+            activeEmails.forEach(email => {
+                const isSelected = email.id === selectedMailId;
+                const activeClasses = isSelected 
+                    ? "bg-slate-800/80 border-l-4 border-indigo-500" 
+                    : "hover:bg-slate-800/40 border-l-4 border-transparent";
+
+                const mailItem = document.createElement("div");
+                mailItem.className = `p-4 cursor-pointer transition-all duration-200 ${activeClasses}`;
+                mailItem.setAttribute("onclick", `selectEmail('${email.id}')`);
+
+                mailItem.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold text-slate-300 truncate">${email.senderName}</span>
+                        <span class="text-[10px] text-slate-500 shrink-0 font-medium">${email.time}</span>
+                    </div>
+                    <div class="text-xs font-semibold text-white truncate max-w-[240px] mb-1">${email.subject}</div>
+                    <div class="text-[11px] text-slate-400 line-clamp-1">${stripHTML(email.body)}</div>
+                `;
+
+                listContainer.appendChild(mailItem);
+            });
+        }
+
+        // Stripe HTML Helper for item snippet preview extraction
+        function stripHTML(html) {
+            let tmp = document.createElement("DIV");
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || "";
+        }
+
+        // Select & Read Specific Email
+        function selectEmail(id) {
+            selectedMailId = id;
+            renderEmailList();
+            updateViewerPanel();
+
+            // Mobile-specific responsive drawer state
+            if (window.innerWidth < 768) {
+                isMobileViewerActive = true;
+                const viewerPanel = document.getElementById("viewer-content").parentElement;
+                viewerPanel.classList.add("fixed", "inset-0", "z-40", "bg-slate-950", "h-full");
+                document.getElementById("mobile-back-btn").classList.remove("hidden");
+                document.body.classList.add("overflow-hidden"); // Prevent dual scrolling
+            }
+        }
+
+        // Close Mobile View overlay
+        function closeMobileViewer() {
+            isMobileViewerActive = false;
+            const viewerPanel = document.getElementById("viewer-content").parentElement;
+            viewerPanel.classList.remove("fixed", "inset-0", "z-40", "bg-slate-950", "h-full");
+            document.getElementById("mobile-back-btn").classList.add("hidden");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        // Update display items in the Right-side Viewer Panel
+        function updateViewerPanel() {
+            const emptyState = document.getElementById("viewer-empty-state");
+            const headerElement = document.getElementById("viewer-header");
+            const bodyContainer = document.getElementById("viewer-body-container");
+
+            if (!selectedMailId) {
+                emptyState.classList.remove("hidden");
+                emptyState.classList.add("flex");
+                headerElement.classList.add("hidden");
+                headerElement.classList.remove("flex");
+                bodyContainer.classList.add("hidden");
+                bodyContainer.classList.remove("flex");
+                return;
+            }
+
+            const mail = activeEmails.find(e => e.id === selectedMailId);
+            if (!mail) return;
+
+            // Hide Empty State
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+
+            // Setup Header Info
+            headerElement.classList.remove("hidden");
+            headerElement.classList.add("flex");
+            document.getElementById("mail-view-sender-badge").innerText = mail.sender;
+            document.getElementById("mail-view-time").innerText = mail.time;
+            document.getElementById("mail-view-subject").innerText = mail.subject;
+
+            // Set Body Information
+            bodyContainer.classList.remove("hidden");
+            bodyContainer.classList.add("flex");
+            document.getElementById("mail-view-from").innerText = `"${mail.senderName}" <${mail.sender}>`;
+            document.getElementById("mail-view-to").innerText = currentEmail;
+            document.getElementById("mail-view-body").innerHTML = mail.body;
+        }
+
+        // Presenter Simulation Trigger
+        function triggerMockEmailArrival() {
+            simulateIncomingMail();
+        }
+
+        // Inject new mock templates systematically
+        function simulateIncomingMail() {
+            // Pick template we aren't currently showcasing, or random
+            const currentIds = activeEmails.map(e => e.id);
+            const availableTemplates = mockTemplates.filter(t => !currentIds.includes(t.id));
+            
+            let chosenTemplate;
+            if (availableTemplates.length > 0) {
+                chosenTemplate = availableTemplates[Math.floor(Math.random() * availableTemplates.length)];
+            } else {
+                // clone dynamic duplicate if all were exhausted
+                const randomSource = mockTemplates[Math.floor(Math.random() * mockTemplates.length)];
+                chosenTemplate = { ...randomSource, id: "mock-rand-" + Math.floor(Math.random() * 1000) };
+            }
+
+            // Unshift to list to display at the top of inbox list
+            activeEmails.unshift({ ...chosenTemplate, time: "Just now" });
+            
+            // Pulse notifications and highlight update
+            showToast("New Email Arrived 📩", chosenTemplate.subject, "success");
+            
+            // Pulse standard notification sound/light
+            const alertDot = document.getElementById("unread-dot");
+            alertDot.classList.remove("hidden");
+
+            renderEmailList();
+        }
+
+        // Toggle standard top navigation tray simulation
+        function triggerQuickDemoNotification() {
+            showToast("Active Security Protocols", "Sandbox testing is securely protected under temporary SSL relays.", "info");
+            document.getElementById("unread-dot").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
